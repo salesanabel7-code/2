@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ruth - Judenet IntelliSoft Solutions</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: #ff69b4;
+        }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0a0005;
+            font-family: system-ui, -apple-system, sans-serif;
+            color: white;
+            touch-action: manipulation;
+        }
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        .glass {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .active-theme-btn {
+            background: white !important;
+            color: black !important;
+        }
+        .hidden-card {
+            display: none;
+            opacity: 0;
+        }
+        .show-card {
+            display: block;
+            animation: slideUp 0.5s ease-out forwards;
+        }
+        @keyframes slideUp {
+            from { transform: translate(-50%, -40%); opacity: 0; }
+            to { transform: translate(-50%, -50%); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- UI Overlay -->
+    <div class="relative z-10 min-h-screen flex flex-col justify-between p-6 pointer-events-none">
+        
+        <!-- Header -->
+        <header class="flex justify-between items-start pointer-events-auto">
+            <div>
+                <h1 id="theme-accent" class="text-pink-400 font-bold tracking-[0.2em] text-lg uppercase transition-colors duration-500">Heart of Ruth</h1>
+                <p class="text-[9px] text-white/40 tracking-[0.3em] uppercase">Judenet IntelliSoft Solutions</p>
+            </div>
+            <button onclick="speakMessage()" id="voice-btn" class="p-3 rounded-full glass hover:scale-110 active:scale-95 transition-all pointer-events-auto">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            </button>
+        </header>
+
+        <!-- Center CTA -->
+        <div id="main-cta" class="flex-1 flex items-center justify-center pointer-events-auto">
+            <button onclick="showLetter()" class="group px-10 py-5 glass rounded-full border border-white/20 hover:border-pink-500/50 transition-all">
+                <span class="text-xs tracking-[0.4em] font-black flex items-center gap-3">
+                    OPEN MY HEART 
+                    <svg class="animate-pulse text-pink-500" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </span>
+            </button>
+        </div>
+
+        <!-- Cards Container -->
+        <div id="letter-card" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md glass p-8 rounded-[2.5rem] hidden-card pointer-events-auto">
+            <h2 class="text-pink-400 font-serif italic text-2xl mb-4 text-center">Dearest Ruth</h2>
+            <p class="text-sm leading-relaxed text-white/80 italic text-center mb-8">
+                "Every heart and flower you see here represents how special you are to me. Meeting you felt like a beautiful scene from a movie, and I built this little world to remind you of that every single day."
+            </p>
+            <div class="flex gap-4">
+                <button onclick="showGallery()" class="flex-1 py-4 bg-white text-black rounded-2xl text-[10px] font-black tracking-widest uppercase">Memories</button>
+                <button onclick="hideCards()" class="flex-1 py-4 glass rounded-2xl text-[10px] font-bold uppercase tracking-widest">Close</button>
+            </div>
+        </div>
+
+        <div id="gallery-card" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-md glass p-6 rounded-[2.5rem] hidden-card pointer-events-auto">
+            <div class="relative aspect-[4/5] rounded-3xl overflow-hidden mb-6 border border-white/10">
+                <img id="gallery-img" src="IMG-20260228-WA0008.jpg" class="w-full h-full object-cover transition-opacity duration-500" alt="Ruth">
+                <div class="absolute inset-0 flex items-center justify-between px-2">
+                    <button onclick="prevImg()" class="p-2 bg-black/40 rounded-full">←</button>
+                    <button onclick="nextImg()" class="p-2 bg-black/40 rounded-full">→</button>
+                </div>
+            </div>
+            <p id="gallery-quote" class="text-center italic text-xs text-white/70 mb-6 px-4">"That smile? It's my favorite view."</p>
+            <button onclick="showLetter()" class="w-full py-4 glass rounded-2xl text-[10px] font-bold uppercase tracking-widest">Back to Letter</button>
+        </div>
+
+        <!-- Footer -->
+        <footer class="space-y-6 pointer-events-auto">
+            <div class="text-center">
+                <div id="countdown" class="inline-block px-5 py-2 glass rounded-full text-[10px] tracking-[0.2em] font-bold text-pink-300 border border-pink-500/20">
+                    LOADING COUNTDOWN...
+                </div>
+            </div>
+            
+            <div class="flex gap-3 p-2 glass rounded-[2rem]">
+                <button onclick="setTheme('Sweetheart')" class="theme-btn active-theme-btn flex-1 py-3 text-[9px] font-bold tracking-widest uppercase rounded-2xl transition-all">Sweetheart</button>
+                <button onclick="setTheme('Eternity')" class="theme-btn flex-1 py-3 text-[9px] font-bold tracking-widest uppercase rounded-2xl transition-all">Eternity</button>
+                <button onclick="setTheme('Passion')" class="theme-btn flex-1 py-3 text-[9px] font-bold tracking-widest uppercase rounded-2xl transition-all">Passion</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        let scene, camera, renderer, heart;
+        let theme = 'Sweetheart';
+        const apiKey = "";
+        
+        const themes = {
+            Sweetheart: { color: 0xff69b4, bg: '#1a000a', pulse: 1.2, accent: 'text-pink-400' },
+            Eternity: { color: 0x9370db, bg: '#0a001a', pulse: 0.8, accent: 'text-purple-400' },
+            Passion: { color: 0xff0000, bg: '#0a0000', pulse: 2.5, accent: 'text-red-500' }
+        };
+
+        const gallery = [
+            { url: "IMG-20260228-WA0008.jpg", quote: "Some people make the world special just by being in it. You are one of them." },
+            { url: "https://images.unsplash.com/photo-1516589174184-c662ff299107?auto=format&fit=crop&w=600", quote: "The first day we met, everything felt a little brighter." },
+            { url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600", quote: "That smile is the heart of Judenet IntelliSoft Solutions." }
+        ];
+        let imgIdx = 0;
+
+        function init() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 10;
+
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            const heartShape = new THREE.Shape();
+            heartShape.moveTo(0, 0);
+            heartShape.bezierCurveTo(0, -0.3, -0.6, -0.3, -0.6, 0);
+            heartShape.bezierCurveTo(-0.6, 0.3, 0, 0.6, 0, 1);
+            heartShape.bezierCurveTo(0, 0.6, 0.6, 0.3, 0.6, 0);
+            heartShape.bezierCurveTo(0.6, -0.3, 0, -0.3, 0, 0);
+
+            const geo = new THREE.ExtrudeGeometry(heartShape, { depth: 0.4, bevelEnabled: true, bevelSize: 0.1 });
+            const mat = new THREE.MeshStandardMaterial({ color: themes.Sweetheart.color, metalness: 0.8, roughness: 0.2 });
+            heart = new THREE.Mesh(geo, mat);
+            heart.rotation.x = Math.PI;
+            heart.scale.set(3, 3, 3);
+            scene.add(heart);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+            const light = new THREE.PointLight(0xffffff, 1.5);
+            light.position.set(5, 5, 5);
+            scene.add(light);
+
+            animate();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        function setTheme(t) {
+            theme = t;
+            heart.material.color.setHex(themes[t].color);
+            document.getElementById('theme-accent').className = themes[t].accent + " font-bold tracking-[0.2em] text-lg uppercase transition-colors duration-500";
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active-theme-btn', btn.innerText.toLowerCase() === t.toLowerCase());
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = Date.now() * 0.001;
+            heart.rotation.y += 0.01;
+            const s = 3 + Math.sin(t * themes[theme].pulse) * 0.2;
+            heart.scale.set(s, s, s);
+            renderer.render(scene, camera);
+        }
+
+        function showLetter() {
+            hideCards();
+            document.getElementById('main-cta').style.opacity = '0';
+            document.getElementById('letter-card').classList.add('show-card');
+        }
+
+        function showGallery() {
+            hideCards();
+            document.getElementById('gallery-card').classList.add('show-card');
+        }
+
+        function hideCards() {
+            document.getElementById('main-cta').style.opacity = '1';
+            document.getElementById('letter-card').className = 'fixed top-1/2 left-1/2 w-[90%] max-w-md glass p-8 rounded-[2.5rem] hidden-card pointer-events-auto';
+            document.getElementById('gallery-card').className = 'fixed top-1/2 left-1/2 w-[90%] max-w-md glass p-6 rounded-[2.5rem] hidden-card pointer-events-auto';
+        }
+
+        function nextImg() { imgIdx = (imgIdx + 1) % gallery.length; updateGallery(); }
+        function prevImg() { imgIdx = (imgIdx - 1 + gallery.length) % gallery.length; updateGallery(); }
+        function updateGallery() {
+            const img = document.getElementById('gallery-img');
+            img.style.opacity = 0;
+            setTimeout(() => {
+                img.src = gallery[imgIdx].url;
+                document.getElementById('gallery-quote').innerText = `"${gallery[imgIdx].quote}"`;
+                img.style.opacity = 1;
+            }, 300);
+        }
+
+        function updateCountdown() {
+            const target = new Date();
+            target.setDate(target.getDate() + (5 + 7 - target.getDay()) % 7);
+            target.setHours(18, 0, 0, 0);
+            const diff = target - new Date();
+            const d = Math.floor(diff / (1000*60*60*24)), h = Math.floor((diff/(1000*60*60))%24), m = Math.floor((diff/1000/60)%60), s = Math.floor((diff/1000)%60);
+            document.getElementById('countdown').innerText = `TIME UNTIL I SEE RUTH: ${d}D ${h}H ${m}M ${s}S`;
+        }
+
+        async function speakMessage() {
+            const btn = document.getElementById('voice-btn');
+            btn.classList.add('animate-pulse', 'bg-white/30');
+            const text = `Hi Ruth! Jude from Judenet IntelliSoft Solutions here. This world is a reminder of how amazing you are. I hope you enjoy these moments.`;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text }] }],
+                        generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
+                        model: "gemini-2.5-flash-preview-tts"
+                    })
+                });
+                const data = await res.json();
+                const pcm = data.candidates[0].content.parts[0].inlineData.data;
+                const binary = atob(pcm);
+                const view = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) view[i] = binary.charCodeAt(i);
+                const wavHeader = (len) => {
+                    const b = new ArrayBuffer(44); const v = new DataView(b);
+                    const s = (o, str) => { for(let i=0; i<str.length; i++) v.setUint8(o+i, str.charCodeAt(i)); };
+                    s(0, 'RIFF'); v.setUint32(4, 36+len, true); s(8, 'WAVE'); s(12, 'fmt ');
+                    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+                    v.setUint32(24, 24000, true); v.setUint32(28, 48000, true); v.setUint16(32, 2, true);
+                    v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, len, true);
+                    return b;
+                };
+                const audio = new Audio(URL.createObjectURL(new Blob([wavHeader(binary.length), view], { type: 'audio/wav' })));
+                audio.onended = () => btn.classList.remove('animate-pulse', 'bg-white/30');
+                audio.play();
+            } catch (e) { btn.classList.remove('animate-pulse', 'bg-white/30'); }
+        }
+
+        window.onload = init;
+        window.onresize = () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        };
+    </script>
+</body>
+  </html>
